@@ -97,14 +97,25 @@ export const TarotCard: React.FC<TarotCardProps> = ({
 
           {/* Card Front (Revealed) */}
           <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-purple-500/25 shadow-[0_20px_50px_-20px_rgba(7,10,21,0.9)] overflow-hidden flex flex-col p-5">
-            {/* Ambient inner radial glow */}
+            {/* Ambient inner radial glow with subtle breathe effect when revealed */}
             <div
+              aria-hidden="true"
               className={`absolute inset-0 pointer-events-none ${
+                isRevealed
+                  ? `animate-mystic-breathe ${
+                      position === 1
+                        ? 'animate-mystic-breathe-1'
+                        : position === 2
+                        ? 'animate-mystic-breathe-2'
+                        : 'animate-mystic-breathe-3'
+                    }`
+                  : ''
+              } ${
                 position === 2
-                  ? 'bg-[radial-gradient(circle_at_50%_15%,rgba(245,158,11,0.12),transparent_65%)]'
+                  ? 'bg-[radial-gradient(circle_at_50%_24%,rgba(245,158,11,0.22),rgba(124,58,237,0.08)_45%,transparent_75%)]'
                   : position === 3
-                  ? 'bg-[radial-gradient(circle_at_50%_15%,rgba(124,58,237,0.16),transparent_65%)]'
-                  : 'bg-[radial-gradient(circle_at_50%_15%,rgba(167,139,250,0.14),transparent_65%)]'
+                  ? 'bg-[radial-gradient(circle_at_50%_24%,rgba(124,58,237,0.26),rgba(88,28,135,0.1)_48%,transparent_75%)]'
+                  : 'bg-[radial-gradient(circle_at_50%_24%,rgba(167,139,250,0.24),rgba(245,158,11,0.1)_46%,transparent_75%)]'
               }`}
             />
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Layers, Eye, RotateCcw } from 'lucide-react';
+import { Layers, Eye, RotateCcw, AlertCircle } from 'lucide-react';
 import {
   LENORMAND_DECK,
   QUICK_SUGGESTIONS,
@@ -31,6 +31,7 @@ export default function App() {
   // Consultation State
   const [phase, setPhase] = useState<ConsultationPhase>('mentalize');
   const [question, setQuestion] = useState('');
+  const [questionError, setQuestionError] = useState<string | null>(null);
   const [school, setSchool] = useState<InterpretationSchool>('Integrada');
   const [drawnCards, setDrawnCards] = useState<[LenormandCard, LenormandCard, LenormandCard] | null>(null);
   const [revealed, setRevealed] = useState<[boolean, boolean, boolean]>([false, false, false]);
@@ -41,6 +42,7 @@ export default function App() {
   const [readingError, setReadingError] = useState<string | null>(null);
   const lastFetchedDrawKey = useRef<string | null>(null);
   const shuffleTimerRef = useRef<number | null>(null);
+  const questionInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -63,7 +65,7 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: userQuestion.trim() || 'Qual é a energia geral e o direcionamento para o meu momento atual?',
+          question: userQuestion.trim(),
           school: selectedSchool,
           cards: cardsToRead.map((card, index) => ({
             id: card.id,
@@ -103,10 +105,18 @@ export default function App() {
   }, [phase, drawnCards, revealed, school, question]);
 
   const handleShuffleAndDraw = () => {
+    const trimmed = question.trim();
+    if (trimmed.length < 3) {
+      setQuestionError('É obrigatório informar sua pergunta (ou escolher uma sugestão rápida) antes de embaralhar as cartas.');
+      questionInputRef.current?.focus();
+      return;
+    }
+
     if (shuffleTimerRef.current) {
       window.clearTimeout(shuffleTimerRef.current);
     }
 
+    setQuestionError(null);
     setReading(null);
     setReadingError(null);
     lastFetchedDrawKey.current = null;
@@ -143,6 +153,7 @@ export default function App() {
     setRevealed([false, false, false]);
     setReading(null);
     setReadingError(null);
+    setQuestionError(null);
     lastFetchedDrawKey.current = null;
   };
 
@@ -240,17 +251,40 @@ export default function App() {
                 <div className="rounded-2xl bg-slate-900/70 backdrop-blur-md border border-purple-500/20 p-6 sm:p-8 space-y-7 shadow-[0_24px_60px_-24px_rgba(7,10,21,0.95)]">
                   {/* Question Field */}
                   <div>
-                    <label htmlFor="oracle-question" className="block text-sm font-medium text-slate-200 mb-2">
-                      Qual é a sua pergunta?
-                    </label>
+                    <div className="flex items-baseline justify-between gap-2 mb-2">
+                      <label htmlFor="oracle-question" className="block text-sm font-medium text-slate-200">
+                        Qual é a sua pergunta? <span className="text-amber-400">*</span>
+                      </label>
+                      <span className="text-xs text-slate-400">Campo obrigatório</span>
+                    </div>
                     <textarea
+                      ref={questionInputRef}
                       id="oracle-question"
                       rows={3}
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(questionError)}
                       value={question}
-                      onChange={(e) => setQuestion(e.target.value)}
+                      onChange={(e) => {
+                        setQuestion(e.target.value);
+                        if (questionError && e.target.value.trim().length >= 3) {
+                          setQuestionError(null);
+                        }
+                      }}
                       placeholder="Ex.: Tenho caminhos abertos para esse novo projeto?"
-                      className="w-full rounded-xl bg-slate-950/75 border border-purple-500/25 p-4 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 transition-colors"
+                      className={`w-full rounded-xl bg-slate-950/75 border p-4 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none transition-colors ${
+                        questionError
+                          ? 'border-amber-400 focus:border-amber-300'
+                          : 'border-purple-500/25 focus:border-amber-400/60'
+                      }`}
                     />
+
+                    {questionError && (
+                      <p role="alert" className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-amber-300">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>{questionError}</span>
+                      </p>
+                    )}
 
                     {/* Quick Theme Suggestions */}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -259,7 +293,10 @@ export default function App() {
                         <button
                           key={item.category}
                           type="button"
-                          onClick={() => setQuestion(item.question)}
+                          onClick={() => {
+                            setQuestion(item.question);
+                            setQuestionError(null);
+                          }}
                           className="px-3 py-1.5 text-xs font-medium rounded-lg border border-purple-500/25 bg-slate-950/50 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           {item.category}
@@ -414,7 +451,15 @@ export default function App() {
 
                 {!allRevealed && (
                   <p className="text-center text-sm text-slate-400">
-                    Clique em cada carta para virá-la ou selecione <strong className="text-amber-300 font-medium">Revelar Todas</strong> para iniciar a interpretação intuitiva.
+                    Clique em cada carta para virá-la ou selecione{' '}
+                    <button
+                      type="button"
+                      onClick={handleRevealAll}
+                      className="text-amber-300 hover:text-amber-200 font-semibold underline decoration-amber-400/50 underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
+                    >
+                      Revelar Todas
+                    </button>{' '}
+                    para iniciar a interpretação intuitiva.
                   </p>
                 )}
 

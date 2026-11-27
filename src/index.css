@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #070a15;
+    color: #f1f5f9;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* 3D Card Flip Primitives */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Smooth shuffle motion */
+@keyframes deckShuffleLeft {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateX(-34px) rotate(-8deg) scale(0.98);
+  }
+  65% {
+    transform: translateX(12px) rotate(3deg) scale(1.01);
+  }
+}
+
+@keyframes deckShuffleRight {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateX(34px) rotate(8deg) scale(0.98);
+  }
+  65% {
+    transform: translateX(-12px) rotate(-3deg) scale(1.01);
+  }
+}
+
+.animate-shuffle-left {
+  animation: deckShuffleLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-shuffle-right {
+  animation: deckShuffleRight 0.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shuffle-left,
+  .animate-shuffle-right {
+    animation: none;
+  }
+}

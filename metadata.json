@@ -1,0 +1,6 @@
+{
+  "name": "Oráculo Lenormand — Baralho Cigano",
+  "description": "Aplicação interativa de Oráculo de Baralho Cigano (Petit Lenormand) com tiragem de 3 cartas, interpretação intuitiva por IA e enciclopédia completa das 36 cartas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
